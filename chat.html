@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flashchat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="chat-page">
+
+<!-- ─── Toast Container ─── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+        <div class="sidebar-brand">
+            <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                <rect width="48" height="48" rx="14" fill="#25D366"/>
+                <path d="M24 10C16.268 10 10 16.268 10 24C10 26.728 10.768 29.28 12.1 31.452L10 38L16.8 35.932C18.9 37.176 21.364 37.9 24 37.9C31.732 37.9 38 31.632 38 23.9C38 16.168 31.732 10 24 10Z" fill="white"/>
+            </svg>
+            <span class="sidebar-brand-name">Flashchat</span>
+        </div>
+        <div class="sidebar-actions">
+            <button class="icon-btn" title="New Message" onclick="openNewDMModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button class="icon-btn" title="New Group" onclick="openNewGroupModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </button>
+            <button class="icon-btn" title="Toggle Theme" onclick="toggleTheme()" id="themeBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="themeIcon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button class="icon-btn" title="Profile" onclick="openMyProfile()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── CHATS VIEW ── -->
+    <div id="chatsView">
+        <!-- Search Bar -->
+        <div class="sidebar-search">
+            <div class="search-wrapper">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Search or start new chat" oninput="handleSearch(this.value)" autocomplete="off" />
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <div class="search-results" id="searchResults"></div>
+
+        <!-- Discover People Bar -->
+        <div class="discover-bar" onclick="openDiscoverView()">
+            <div class="discover-bar-left">
+                <div class="discover-bar-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M11 8v6M8 11h6"/></svg>
+                </div>
+                <span>Discover People</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <!-- Chat List -->
+        <div class="chat-list" id="chatList">
+            <div class="empty-chat-list" id="emptyChatList">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <p>No chats yet.<br/>Start a new conversation!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── DISCOVER VIEW ── -->
+    <div id="discoverView" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+
+        <!-- Discover Header -->
+        <div class="discover-header">
+            <button class="icon-btn" onclick="closeDiscoverView()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="discover-title">Discover People</span>
+        </div>
+
+        <!-- Discover Search -->
+        <div class="sidebar-search">
+            <div class="search-wrapper">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="discoverSearchInput" placeholder="Search people..." oninput="handleDiscoverSearch(this.value)" autocomplete="off" />
+            </div>
+        </div>
+
+        <!-- Discover List -->
+        <div class="discover-list" id="discoverList">
+            <div class="loading-messages">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                Loading...
+            </div>
+        </div>
+
+    </div>
+
+</aside>
+
+<!-- ═══════════════════════════════════════════
+     MAIN CHAT AREA
+════════════════════════════════════════════ -->
+<main class="chat-main" id="chatMain">
+
+    <!-- Empty State -->
+    <div class="chat-empty-state" id="chatEmptyState">
+        <div class="empty-icon">
+            <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                <rect width="48" height="48" rx="14" fill="#25D366"/>
+                <path d="M24 10C16.268 10 10 16.268 10 24C10 26.728 10.768 29.28 12.1 31.452L10 38L16.8 35.932C18.9 37.176 21.364 37.9 24 37.9C31.732 37.9 38 31.632 38 23.9C38 16.168 31.732 10 24 10Z" fill="white"/>
+            </svg>
+        </div>
+        <h3>Welcome to Flashchat</h3>
+        <p>Select a conversation from the sidebar or start a new one to begin chatting.</p>
+    </div>
+
+    <!-- Active Chat -->
+    <div id="activeChatWrapper" style="display:none; flex-direction:column; height:100%;">
+
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="chat-header-left" onclick="openChatInfo()">
+                <button class="icon-btn back-btn" onclick="goBackToSidebar(event)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <div class="avatar">
+                    <div class="avatar-circle sm" id="chatHeaderAvatar"></div>
+                </div>
+                <div class="chat-header-info">
+                    <h3 id="chatHeaderName"></h3>
+                    <p id="chatHeaderSub"></p>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button class="icon-btn" title="More options" onclick="openChatInfo()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="messages-area" id="messagesArea"></div>
+
+        <!-- Emoji Picker -->
+        <div class="emoji-picker" id="emojiPicker">
+            <div class="emoji-grid" id="emojiGrid"></div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <button class="emoji-btn" onclick="toggleEmojiPicker()" title="Emoji">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                </button>
+                <input type="text" id="messageInput" placeholder="Type a message" onkeydown="handleInputKeydown(event)" autocomplete="off" />
+            </div>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </div>
+
+    </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════
+     PROFILE PANEL
+════════════════════════════════════════════ -->
+<div class="profile-panel" id="profilePanel">
+    <div class="profile-panel-header">
+        <button class="icon-btn" onclick="closeProfilePanel()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <h3 id="profilePanelTitle">Profile</h3>
+    </div>
+    <div class="profile-panel-body" id="profilePanelBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════ -->
+
+<!-- New DM Modal -->
+<div class="modal-overlay" id="newDMModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>New Message</h3>
+            <button class="modal-close" onclick="closeModal('newDMModal')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <input type="text" class="modal-input" id="dmSearchInput" placeholder="Search by username or name..." oninput="handleDMSearch(this.value)" autocomplete="off" />
+            <div id="dmSearchResults" style="max-height:250px; overflow-y:auto;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- New Group Modal -->
+<div class="modal-overlay" id="newGroupModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>New Group</h3>
+            <button class="modal-close" onclick="closeModal('newGroupModal')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <input type="text" class="modal-input" id="groupNameInput" placeholder="Group name" maxlength="100" />
+            <input type="text" class="modal-input" id="groupDescInput" placeholder="Description (optional)" />
+            <input type="text" class="modal-input" id="groupMembersSearch" placeholder="Search members to add..." oninput="handleGroupMemberSearch(this.value)" autocomplete="off" />
+            <div id="groupMemberResults" style="max-height:150px; overflow-y:auto;"></div>
+            <div id="selectedMembers" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal('newGroupModal')">Cancel</button>
+            <button class="btn-primary" style="flex:1" onclick="createGroup()">Create Group</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Group / Profile Modal -->
+<div class="modal-overlay" id="editGroupModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Edit</h3>
+            <button class="modal-close" onclick="closeModal('editGroupModal')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <input type="text" class="modal-input" id="editGroupName" placeholder="Name" />
+            <input type="text" class="modal-input" id="editGroupDesc" placeholder="Description (optional)" />
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal('editGroupModal')">Cancel</button>
+            <button class="btn-primary" style="flex:1">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="confirmModalTitle">Confirm</h3>
+            <button class="modal-close" onclick="closeModal('confirmModal')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p id="confirmModalText" style="color:var(--text-secondary);font-size:14px;line-height:1.6;"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
+            <button class="btn-danger" id="confirmModalBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/chat.js"></script>
+</body>
+</html>
